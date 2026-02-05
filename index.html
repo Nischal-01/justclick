@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Valentine 💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',sans-serif}
+
+body{
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  background:linear-gradient(135deg,#ffb6c1,#e6c6ff,#ffd6a5);
+}
+
+.container{
+  background:#fff;
+  width:92%;
+  max-width:360px;
+  border-radius:24px;
+  padding:32px 24px;
+  text-align:center;
+  box-shadow:0 25px 50px rgba(0,0,0,0.2);
+  position:relative;
+  z-index:2;
+}
+
+.hidden{
+  opacity:0;
+  pointer-events:none;
+  position:absolute;
+  inset:0;
+}
+
+h1{font-size:1.6rem;margin-bottom:10px;color:#ff4d6d}
+p{font-size:0.95rem;color:#555;line-height:1.6}
+
+.heartbeat{animation:beat 1.4s infinite}
+@keyframes beat{
+  0%,100%{transform:scale(1)}
+  20%{transform:scale(1.06)}
+  40%{transform:scale(0.96)}
+  60%{transform:scale(1.04)}
+}
+
+.buttons{margin-top:18px}
+
+button{
+  width:100%;
+  padding:14px;
+  margin-top:14px;
+  border:none;
+  border-radius:30px;
+  font-size:1rem;
+  box-shadow:0 10px 20px rgba(0,0,0,0.15);
+  transition:transform 0.2s ease;
+}
+
+button:active{transform:scale(0.95)}
+
+.primary{
+  background:linear-gradient(135deg,#ff4d6d,#ff758f);
+  color:#fff;
+}
+
+.secondary{
+  background:linear-gradient(135deg,#ffe066,#ffd43b);
+  color:#333;
+}
+
+#agreement{display:none;margin-top:22px}
+
+.line{
+  opacity:0;
+  transform:translateY(10px);
+  animation:fadeUp 0.8s ease forwards;
+}
+.line.reveal{animation-delay:1.5s}
+.line.name{animation-delay:3s;font-size:1.05rem;color:#ff4d6d}
+
+@keyframes fadeUp{
+  to{opacity:1;transform:translateY(0)}
+}
+
+canvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:1;
+}
+
+/* NO popup */
+#noPopup{
+  opacity:0;
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  background:linear-gradient(135deg,#ff4d6d,#ff758f);
+  color:#fff;
+  padding:20px 24px;
+  border-radius:22px;
+  box-shadow:0 12px 25px rgba(0,0,0,0.25);
+  transition:opacity 0.4s ease;
+  z-index:999;
+}
+#noPopup.show{opacity:1}
+
+/* floating hearts */
+.kitten-heart{
+  position:fixed;
+  width:30px;
+  height:30px;
+  background:url('https://cdn-icons-png.flaticon.com/512/616/616408.png') no-repeat center/contain;
+  pointer-events:none;
+  z-index:3;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div class="container">
+
+  <!-- 404 -->
+  <div id="screen404">
+    <h1>404 💔</h1>
+    <p>Page not found…<br>But maybe love is?</p>
+    <button class="primary" onclick="showValentine()">Refresh</button>
+  </div>
+
+  <!-- LOVE -->
+  <div id="screenLove" class="hidden">
+    <h1 class="heartbeat">Will you be my Valentine? 💖</h1>
+
+    <div class="buttons" id="choiceButtons">
+      <button class="primary" onclick="yesClicked()">YES 💘</button>
+      <button class="secondary" id="noBtn" onclick="noClicked()">NO 🙈</button>
+    </div>
+
+    <div id="agreement">
+      <p class="line"><strong>Baby, I was really hoping you’d say yes 💗</strong></p>
+      <p class="line reveal">I’ve wanted to ask you this for a while.</p>
+      <p class="line name"><strong>Happy Valentine’s, Baby 💕</strong></p>
+    </div>
+  </div>
+
+</div>
+
+<div id="noPopup">Baby, you must say YES 💖</div>
+
+<script>
+const screen404=document.getElementById("screen404");
+const screenLove=document.getElementById("screenLove");
+const noBtn=document.getElementById("noBtn");
+const agreement=document.getElementById("agreement");
+const buttons=document.getElementById("choiceButtons");
+const noPopup=document.getElementById("noPopup");
+
+let noTexts=["Please be YES 🥺","Pretty please 💕","Are you sure? 😢","Yes you will 😌"];
+let noIndex=0;
+
+function showValentine(){
+  screen404.classList.add("hidden");
+  screenLove.classList.remove("hidden");
+}
+
+function yesClicked(){
+  agreement.style.display="block";
+  setTimeout(()=>buttons.style.display="none",1000);
+
+  // hide NO popup if visible
+  noPopup.classList.remove("show");
+
+  launchConfetti();
+  launchHearts();
+}
+
+function noClicked(){
+  const x=Math.random()*(innerWidth-noBtn.offsetWidth);
+  const y=Math.random()*(innerHeight-noBtn.offsetHeight);
+  noBtn.style.position="fixed";
+  noBtn.style.left=x+"px";
+  noBtn.style.top=y+"px";
+
+  if(noIndex<noTexts.length){
+    noBtn.innerText=noTexts[noIndex++];
+  }else{
+    noBtn.style.display="none";
+    noPopup.classList.add("show");
+  }
+}
+
+/* CONFETTI */
+const canvas=document.getElementById("confetti");
+const ctx=canvas.getContext("2d");
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight}
+resize();addEventListener("resize",resize);
+
+function launchConfetti(){
+  const hearts=[...Array(60)].map(()=>({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    s:Math.random()*10+8,
+    d:Math.random()*3+2,
+    c:`hsl(${Math.random()*360},80%,70%)`
+  }));
+  const start=Date.now();
+
+  function draw(h){
+    ctx.fillStyle=h.c;
+    ctx.beginPath();
+    ctx.moveTo(h.x,h.y);
+    ctx.bezierCurveTo(h.x-h.s,h.y-h.s,h.x-h.s*1.5,h.y+h.s/2,h.x,h.y+h.s);
+    ctx.bezierCurveTo(h.x+h.s*1.5,h.y+h.s/2,h.x+h.s,h.y-h.s,h.x,h.y);
+    ctx.fill();
+  }
+
+  (function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    hearts.forEach(h=>{draw(h);h.y+=h.d;if(h.y>canvas.height)h.y=-20});
+    if(Date.now()-start<5000) requestAnimationFrame(animate);
+  })();
+}
+
+/* FLOATING HEARTS */
+function launchHearts(){
+  for(let i=0;i<14;i++){
+    const h=document.createElement("div");
+    h.className="kitten-heart";
+    h.style.left=Math.random()*(innerWidth-30)+"px";
+    h.style.top=innerHeight+"px";
+    document.body.appendChild(h);
+
+    let start=null;
+    function fly(t){
+      if(!start) start=t;
+      const p=(t-start)/3000;
+      if(p>1){h.remove();return;}
+      h.style.transform=`translateY(${-p*(innerHeight+60)}px)`;
+      requestAnimationFrame(fly);
+    }
+    requestAnimationFrame(fly);
+  }
+}
+</script>
+
+</body>
+</html>
